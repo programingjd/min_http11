@@ -17,8 +17,9 @@ pub enum Error {
     InvalidHeaderName(String),
     #[error("Bad request")]
     BadRequest,
-    #[error("transparent")]
+    #[error(transparent)]
     ReadError(#[from] IoError),
+    /// The connection was closed, either cleanly or abruptly.
     #[error("Unexpected eof")]
     UnexpectedEndOfFile,
     #[error("Request too large")]
@@ -30,7 +31,7 @@ pub enum Error {
 }
 
 #[derive(Error, Debug)]
-#[error("transparent")]
+#[error(transparent)]
 pub struct IoError(#[from] io::Error);
 
 impl PartialEq for IoError {
@@ -40,7 +41,42 @@ impl PartialEq for IoError {
 }
 
 impl From<io::Error> for Error {
+    /// The errors caused by the other side closing the connection are converted to
+    /// [`Error::UnexpectedEndOfFile`], and the other ones to [`Error::ReadError`].
     fn from(value: io::Error) -> Self {
-        Self::ReadError(IoError(value))
+        match value.kind() {
+            io::ErrorKind::ConnectionReset
+            | io::ErrorKind::ConnectionAborted
+            | io::ErrorKind::BrokenPipe
+            | io::ErrorKind::UnexpectedEof => Self::UnexpectedEndOfFile,
+            _ => Self::ReadError(IoError(value)),
+        }
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+
+    #[test]
+    fn closed_connection() {
+        for kind in [
+            io::ErrorKind::ConnectionReset,
+            io::ErrorKind::ConnectionAborted,
+            io::ErrorKind::BrokenPipe,
+            io::ErrorKind::UnexpectedEof,
+        ] {
+            assert_eq!(
+                Error::from(io::Error::from(kind)),
+                Error::UnexpectedEndOfFile
+            );
+        }
+    }
+
+    #[test]
+    fn other_io_errors() {
+        let err = Error::from(io::Error::other("the cause"));
+        assert!(matches!(err, Error::ReadError(_)));
+        assert_eq!(err.to_string(), "the cause");
     }
 }

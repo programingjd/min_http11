@@ -123,6 +123,7 @@ mod others {
     pub const X_CSRF_TOKEN: &[u8] = b"x-csrf-token";
     pub const X_FORWARDED_FOR: &[u8] = b"x-forwarded-for";
     pub const X_FORWARDED_HOST: &[u8] = b"x-forwarded-host";
+    pub const X_FORWARDED_PROTO: &[u8] = b"x-forwarded-proto";
     pub const X_REAL_IP: &[u8] = b"x-real-ip";
 
     pub const ACCEPT_HASH: u32 = 3005279540;
@@ -153,6 +154,7 @@ mod others {
     pub const X_CSRF_TOKEN_HASH: u32 = 3276872746;
     pub const X_FORWARDED_FOR_HASH: u32 = 2397052407;
     pub const X_FORWARDED_HOST_HASH: u32 = 1610193784;
+    pub const X_FORWARDED_PROTO_HASH: u32 = 3058801348;
     pub const X_REAL_IP_HASH: u32 = 3988930344;
 
     #[derive(Default)]
@@ -190,6 +192,7 @@ mod others {
         pub x_csrf_token: Option<&'a [u8]>,
         pub x_forwarded_for: Option<&'a [u8]>,
         pub x_forwarded_host: Option<&'a [u8]>,
+        pub x_forwarded_proto: Option<&'a [u8]>,
         pub x_real_ip: Option<&'a [u8]>,
         pub x_hub_signature_256_hash: Option<&'a [u8]>,
     }
@@ -229,6 +232,7 @@ mod others {
         XCSRFToken,
         XForwardedFor,
         XForwardedHost,
+        XForwardedProto,
         XRealIp,
         XHubSignature256,
 
@@ -284,6 +288,9 @@ mod others {
             USER_AGENT_HASH if lowercase == USER_AGENT => Ok(HeaderName::UserAgent),
             X_CSRF_TOKEN_HASH if lowercase == X_CSRF_TOKEN => Ok(HeaderName::XCSRFToken),
             X_FORWARDED_FOR_HASH if lowercase == X_FORWARDED_FOR => Ok(HeaderName::XForwardedFor),
+            X_FORWARDED_PROTO_HASH if lowercase == X_FORWARDED_PROTO => {
+                Ok(HeaderName::XForwardedProto)
+            }
             X_FORWARDED_HOST_HASH if lowercase == X_FORWARDED_HOST => {
                 Ok(HeaderName::XForwardedHost)
             }
@@ -333,6 +340,7 @@ mod others {
                 HeaderName::XCSRFToken => Ok(X_CSRF_TOKEN),
                 HeaderName::XForwardedFor => Ok(X_FORWARDED_FOR),
                 HeaderName::XForwardedHost => Ok(X_FORWARDED_HOST),
+                HeaderName::XForwardedProto => Ok(X_FORWARDED_PROTO),
                 HeaderName::XRealIp => Ok(X_REAL_IP),
                 HeaderName::XHubSignature256 => Ok(X_HUB_SIGNATURE_256),
                 HeaderName::Other(value) => Ok(value),
@@ -484,6 +492,10 @@ mod test {
         assert_eq!(X_CSRF_TOKEN.try_into(), Ok(HeaderName::XCSRFToken));
         assert_eq!(X_FORWARDED_FOR.try_into(), Ok(HeaderName::XForwardedFor));
         assert_eq!(X_FORWARDED_HOST.try_into(), Ok(HeaderName::XForwardedHost));
+        assert_eq!(
+            X_FORWARDED_PROTO.try_into(),
+            Ok(HeaderName::XForwardedProto)
+        );
         assert_eq!(X_REAL_IP.try_into(), Ok(HeaderName::XRealIp));
         assert_eq!(
             X_HUB_SIGNATURE_256.try_into(),
@@ -745,6 +757,7 @@ mod test {
         assert_eq!(HeaderName::XCSRFToken.as_ref(), X_CSRF_TOKEN);
         assert_eq!(HeaderName::XForwardedFor.as_ref(), X_FORWARDED_FOR);
         assert_eq!(HeaderName::XForwardedHost.as_ref(), X_FORWARDED_HOST);
+        assert_eq!(HeaderName::XForwardedProto.as_ref(), X_FORWARDED_PROTO);
         assert_eq!(HeaderName::XRealIp.as_ref(), X_REAL_IP);
         assert_eq!(HeaderName::XHubSignature256.as_ref(), X_HUB_SIGNATURE_256);
         assert_eq!(
